@@ -1,4 +1,3 @@
-import './App.css';
 import { useState } from 'react';
 import { nanoid } from 'nanoid';
 import Confetti from 'react-confetti';

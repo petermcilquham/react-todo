@@ -1,0 +1,39 @@
+import './App.css';
+import { useState } from 'react';
+import { nanoid } from 'nanoid';
+import Confetti from 'react-confetti';
+import Die from './components/Die';
+
+function App() {
+  const [dice, setDice] = useState(() => generateAllNewDice());
+  const gameWon = dice.every((die) => die.isHeld) && dice.every((die) => die.value === dice[0].value);
+
+  function generateAllNewDice() {
+    return new Array(10).fill(0).map(() => ({ value: Math.ceil(Math.random() * 6), isHeld: false, id: nanoid() }));
+  }
+  function rollDice() {
+    setDice((prevDice) => prevDice.map((die) => (die.isHeld === true ? die : { ...die, value: Math.ceil(Math.random() * 6) })));
+  }
+  function holdDie(id) {
+    setDice((prevDice) => prevDice.map((die) => (die.id === id ? { ...die, isHeld: !die.isHeld } : die)));
+  }
+  function newGame() {
+    setDice(generateAllNewDice);
+  }
+
+  const diceElements = dice.map((die) => <Die key={die.id} value={die.value} isHeld={die.isHeld} id={die.id} holdDie={holdDie} />);
+
+  return (
+    <main>
+      {gameWon && <Confetti />}
+      <h1 className='title'>Tenzies</h1>
+      <p className='instructions'>Roll until all dice are the same. Click each die to freeze it at its current value between rolls.</p>
+      <div className='dice-container'>{diceElements}</div>
+      <button onClick={gameWon ? newGame : rollDice} className='roll-dice'>
+        {gameWon ? 'New Game' : 'Roll'}
+      </button>
+    </main>
+  );
+}
+
+export default App;
